@@ -1,0 +1,58 @@
+name: Generated distribution verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: helper-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          path: helper
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.16.0
+      - name: Read the pinned source
+        id: source
+        working-directory: helper
+        run: |
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict'
+          import { appendFileSync, readFileSync } from 'node:fs'
+          const data = JSON.parse(readFileSync('.github/engine-source.json'))
+          assert.equal(data.repository, 'tpmoonchefryan/einzbern-experimental')
+          assert.match(data.commit, /^[a-f0-9]{40}$/u)
+          assert.equal(data.renderVersion, JSON.parse(readFileSync('package.json')).version)
+          appendFileSync(process.env.GITHUB_OUTPUT, 'commit=' + data.commit + '\n')
+          JS
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: tpmoonchefryan/einzbern-experimental
+          path: engine
+          fetch-depth: 0
+          ref: main
+          persist-credentials: false
+      - name: Verify commit ancestry, generated files, script syntax and archive
+        working-directory: engine
+        env:
+          ENGINE_COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          git merge-base --is-ancestor "$ENGINE_COMMIT" HEAD
+          git checkout --detach "$ENGINE_COMMIT"
+          node scripts/helper.mjs verify ../helper

@@ -1,0 +1,11 @@
+{
+  "name": "mana-orchestrate-experimental",
+  "version": "5.11.2-experimental.10",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Experimental channel for the Mana Orchestrate skill for Einzbern.",
+  "repository": "github:tpmoonchefryan/mana-orchestrate-experimental",
+  "engines": {
+    "node": "24.16.0"
+  }
+}
