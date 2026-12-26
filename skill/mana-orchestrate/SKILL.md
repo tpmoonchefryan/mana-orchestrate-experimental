@@ -5,7 +5,7 @@ description: "Mana Orchestrate supports stable Einzbern and Einzbern Experimenta
 
 # Mana Orchestrate
 
-One entry for Einzbern stable (5.11.1 baseline) and Experimental 6.0.0-experimental.3.
+One entry for Einzbern stable (5.11.1 baseline) and Experimental 6.0.0-experimental.4.
 
 ## Select the installed engine first
 

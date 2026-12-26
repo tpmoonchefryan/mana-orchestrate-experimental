@@ -1,6 +1,6 @@
 # Mana Orchestrate Experimental
 
-[Einzbern Experimental](https://github.com/tpmoonchefryan/einzbern-experimental) 的配套 Skill，当前公开预发行版本为 `6.0.0-experimental.3`。
+[Einzbern Experimental](https://github.com/tpmoonchefryan/einzbern-experimental) 的配套 Skill，本源码对应版本为 `6.0.0-experimental.4`。
 
 仓库名标识实验分发渠道。唯一的 Skill 名为 mana-orchestrate，先读当前引擎版本，再选择工作流。两个渠道共用设备入口。保留此仓用于历史发行证明、分发绑定和配套版本验签。[公开发行记录](https://github.com/tpmoonchefryan/mana-orchestrate-experimental/releases)中的签名版本才可联网安装。
 
@@ -22,7 +22,7 @@ DISABLE_TELEMETRY=1 npx skills add tpmoonchefryan/mana-orchestrate-experimental
 
 ## 安装模型
 
-发行后使用 Node.js 24.16.0 从已安装的 Skill 目录运行 `node scripts/install.mjs --version 6.0.0-experimental.3`。默认从引擎仓下载并校验 1.0.0 模型，约 371 MiB，解压后约 814 MiB。需要 uv 和 Python 3.11。安装器复用已核实的缓存，支持断点续传。只用规则时加 `--no-models`。离线安装参见[安装指南](skill/mana-orchestrate/references/experimental-install.md)。
+发行后使用 Node.js 24.16.0 从已安装的 Skill 目录运行 `node scripts/install.mjs --version 6.0.0-experimental.4`。默认从引擎仓下载并校验 1.0.0 模型，约 371 MiB，解压后约 814 MiB。需要 uv 和 Python 3.11。安装器复用已核实的缓存，支持断点续传。只用规则时加 `--no-models`。离线安装参见[安装指南](skill/mana-orchestrate/references/experimental-install.md)。
 
 安装 Skill 本身不下载权重。常驻服务与登录自启需单独启用。模型文件、原始训练数据和用户索引均不进入本仓。模型许可与来源见[引擎仓模型卡](https://github.com/tpmoonchefryan/einzbern-experimental/blob/main/distribution/models/MODEL-CARD.md)。
 
@@ -34,4 +34,4 @@ DISABLE_TELEMETRY=1 npx skills add tpmoonchefryan/mana-orchestrate-experimental
 
 ## English
 
-This is the generated companion Skill for Einzbern Experimental `6.0.0-experimental.3`. The command above installs only the Skill. Use it to check the device and plan a matching installation. Signed release assets and model weights are separate. Experimental tracing is off by default. Read the [installation guide](skill/mana-orchestrate/references/experimental-install.md) before switching channels.
+This is the generated companion Skill for Einzbern Experimental `6.0.0-experimental.4`. The command above installs only the Skill. Use it to check the device and plan a matching installation. Signed release assets and model weights are separate. Experimental tracing is off by default. Read the [installation guide](skill/mana-orchestrate/references/experimental-install.md) before switching channels.
