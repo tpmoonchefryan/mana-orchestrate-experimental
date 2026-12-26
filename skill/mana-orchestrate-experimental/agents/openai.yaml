@@ -1,4 +1,0 @@
-interface:
-  display_name: "Mana Orchestrate Experimental"
-  short_description: "Project memory with Einzbern Experimental"
-  default_prompt: "Use $mana-orchestrate-experimental to check my Einzbern Experimental version and recall the project context."

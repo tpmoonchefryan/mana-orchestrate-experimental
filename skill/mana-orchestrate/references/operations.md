@@ -7,3 +7,5 @@ The rule path works without a resident process. `emx-status` requires the option
 For a supported model deployment verify `ready`, `enabled` and `telemetry` in the service response. Verify a known project reference end to end. For an isolated fallback check, set `EMX_NATIVE_RECALL=1` on one call. Never use production queries, identifiers, caches or event databases in a public issue.
 
 For evidence or writes, follow the installed engine's live configuration and user authorizations. Require actual readback. A model score or a successful injection does not prove user acceptance.
+
+On a registered project, emx-warm --wait checks the current source epoch and waits for R, minutes and card indexes. serviceReady alone covers process startup. W can defer while indexes build. With EMX_DIAGNOSTIC=1 a model result has route model. Treat rules-pinned or native as deterministic paths, never as a model success. Keep trace details private. R uses the normal recall command. Submit authorized drafts on stdin to emx-advise minutes or emx-advise card. W offers suggestions only. T is shadow-only and requires explicit opt-in.
