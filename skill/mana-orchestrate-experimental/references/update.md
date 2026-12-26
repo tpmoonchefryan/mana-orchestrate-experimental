@@ -7,3 +7,5 @@ If a managed resident service is active, use the matching deployment's rollback 
 For an engine-only install with a verified previous version, invoke the launcher with `engine-rollback --at <UTC>` and confirm the new current version. If there is no known prior version, use the installed guide. Do not overwrite the live library with an old snapshot to undo software changes.
 
 After an authorized switch run `doctor --project <project>` and a candidate recall in the actual registered directory. Confirm host integration, mandatory references, telemetry choice and the expected version. For restoration or migration, review the corresponding installed guide and the current binding first.
+
+The model cache is independent of the engine version. While the service is detached, use the installed engine's `emx/scripts/models.mjs status` and `verify` via Node. Use `rollback` to select the previous compatible cached model or rules on first installation, and `use 1.0.0` to recheck and select this version. Engine rollback keeps every content-addressed cache. Do not delete indices or open model files from another installation.

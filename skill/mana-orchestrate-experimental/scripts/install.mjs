@@ -29,6 +29,8 @@ import { constants as bufferConstants } from "node:buffer";
 //
 // The device directory is --home, else EINZBERN_HOME, else .einzbern in the user's home. Installing
 // the version that is already current again changes nothing but the time engine/current names.
+// The signed engine contains the model lock and installer. Model data is staged before
+// engine-update. --archive is offline. --no-models skips all model and Python setup.
 // Prints {"ok":true,"reasonCode":"INSTALL_ENGINE_READY",...} on stdout, or a reason code and its
 // details on stderr with exit code 1.
 
@@ -37,11 +39,13 @@ import { createHash, randomBytes } from "node:crypto";
 import { copyFile, lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 
 const RELEASE_REPOSITORY = "tpmoonchefryan/einzbern-experimental";
 const ENGINE_NAME = "einzbern-experimental";
 export const CHANNEL_VERSION = "5.11.2-experimental.10";
+export const MODEL_VERSION = "1.0.0";
 const DEVICE_DIRECTORY = ".einzbern";
 const ENGINE_DIRECTORY = "engine";
 const TRASH_DIRECTORY = "trash";
@@ -55,8 +59,8 @@ const LAUNCHERS = Object.freeze([
 ]);
 const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u;
 const DIGEST_PATTERN = /^[0-9a-f]{64}$/u;
-const FLAGS = Object.freeze(["--version", "--archive", "--sha256", "--home"]);
-const USAGE = "usage: node install.mjs --version <version> | --archive <local archive> [--sha256 <digest>] [--version <version>] [--home <device directory>]";
+const FLAGS = Object.freeze(["--version", "--archive", "--sha256", "--home", "--no-models", "--model-archive", "--wheelhouse"]);
+const USAGE = "usage: node install.mjs --version <version> | --archive <local archive> [--sha256 <digest>] [--version <version>] [--home <device directory>] [--no-models | --model-archive <tar.zst> [--wheelhouse <dir>]]";
 const BLOCK = 512;
 
 class InstallError extends Error {
@@ -84,7 +88,8 @@ const signerUri = githubSource + "/" + workflow + "@" + branch;
 const issuer = "https://token.actions.githubusercontent.com";
 const fields = ["schemaVersion", "version", "repositoryId", "helperRepositoryId", "commit", "helperCommit",
   "tag", "tagOid", "helperTagOid", "lockSha256", "manifestSha256", "engineSha256", "skillSha256",
-  "installTreeDigest", "dependenciesSha256"];
+  "installTreeDigest", "dependenciesSha256", "modelSha256", "modelManifestSha256",
+  "modelCardSha256", "modelLicensesSha256"];
 
 function invalidReceipt() {
   fail("OFFICIAL_SIGNATURE_INVALID", "The signed release record does not match this artifact");
@@ -97,7 +102,7 @@ function requireProof(condition) {
 function readStatement(s) {
   requireProof(s && Object.keys(s).length === fields.length &&
     fields.every(key => Object.hasOwn(s, key) && typeof s[key] === "string") &&
-    s.schemaVersion === "tcrn.github-release.v2" && s.repositoryId === repositoryIds[ENGINE_NAME] &&
+    s.schemaVersion === "einzbern.experimental-release.v3" && s.repositoryId === repositoryIds[ENGINE_NAME] &&
     s.helperRepositoryId === repositoryIds["mana-orchestrate-experimental"] && s.tag === "v" + s.version &&
     s.version === CHANNEL_VERSION &&
     requiresOfficialSignature(s.version) &&
@@ -160,13 +165,16 @@ function checkProvenance(proof, s) {
     ["mana-orchestrate-experimental-" + s.version + ".json"]: s.skillSha256,
     "dependency-materialization.json": s.manifestSha256,
     "dependencies.tar.gz": s.dependenciesSha256,
+    ["emx-models-v" + MODEL_VERSION + ".manifest.json"]: s.modelManifestSha256,
+    "MODEL-CARD.md": s.modelCardSha256,
+    "MODEL-LICENSES.txt": s.modelLicensesSha256,
   });
 }
 
 export function verifyOfficial(bytes, kind, digest, version = null) {
   try {
     requireProof(Buffer.isBuffer(bytes) && bytes.length <= OFFICIAL_RECEIPT_BYTES &&
-      ["engine", "skill", "manifest", "dependencies"].includes(kind));
+      ["engine", "skill", "manifest", "dependencies", "model", "modelManifest"].includes(kind));
     const record = JSON.parse(bytes.toString("utf8"));
     requireProof(Object.keys(record).length === 2 && record.bundle && record.statement);
     const s = readStatement(record.statement);
@@ -240,11 +248,11 @@ async function localReceipt(archive, required) {
   }
 }
 
-function parseArguments(argv) {
+export function parseArguments(argv) {
   const values = new Map();
-  for (let index = 0; index < argv.length; index += 2) {
+  for (let index = 0; index < argv.length; index++) {
     const flag = argv[index];
-    const value = argv[index + 1];
+    const value = flag === "--no-models" ? "true" : argv[++index];
     if (!FLAGS.includes(flag) || value === undefined || value.length === 0 || value.startsWith("--") || values.has(flag)) fail("INSTALL_USAGE", USAGE);
     values.set(flag, value);
   }
@@ -263,7 +271,12 @@ function parseArguments(argv) {
   const home = values.has("--home") ? resolve(values.get("--home"))
     : typeof configured === "string" && configured.length > 0 ? resolve(configured) : join(homedir(), DEVICE_DIRECTORY);
   const signed = archive?.endsWith(".sig.json") === true;
-  return { version, archive: signed ? archive.slice(0, -9) : archive, sha256, home, signed };
+  const modelArchive = values.has("--model-archive") ? resolve(values.get("--model-archive")) : null;
+  const wheels = values.has("--wheelhouse") ? resolve(values.get("--wheelhouse")) : null;
+  if ((values.has("--no-models") && (modelArchive || wheels)) || (wheels && !modelArchive)) fail("INSTALL_USAGE", USAGE);
+  // A source-only community rehearsal is offline and never grants network permission.
+  const noModels = values.has("--no-models") || Boolean(archive?.endsWith(".community.tar.gz") && !modelArchive);
+  return { version, archive: signed ? archive.slice(0, -9) : archive, sha256, home, signed, noModels, modelArchive, wheels };
 }
 
 function nextSetupCommand(home) {
@@ -549,8 +562,23 @@ async function install(options) {
     if (meta.version !== CHANNEL_VERSION || meta.channel !== ENGINE_NAME) fail("INSTALL_VERSION_MISMATCH", "Unexpected release channel");
     const paired = await readFile(join(tree, "skill", "mana-orchestrate-experimental", "SKILL.md"));
     if (!paired.equals(await readFile(new URL("../SKILL.md", import.meta.url)))) fail("INSTALL_SKILL_ENGINE_MISMATCH", "Experimental Skill differs from the one in the engine");
+    let models = { source: "skipped" };
+    if (!options.noModels) {
+      try {
+        const runtime = join(tree, "emx", "runtime");
+        const manifest = JSON.parse(await readFile(join(runtime, "models.json"), "utf8"));
+        if (manifest.version !== MODEL_VERSION) invalidReceipt();
+        const { installModels } = await import(pathToFileURL(join(runtime, "install-models.mjs")).href);
+        const archive = options.modelArchive || (options.archive && join(dirname(options.archive), manifest.file));
+        models = await installModels({ home: options.home, archive, wheels: options.wheels,
+          signed: attestation, offline: Boolean(options.archive || options.modelArchive) });
+      } catch (error) {
+        fail("MODEL_INSTALL_FAILED", "Current engine unchanged. Retry with verified files or --no-models for rules only.",
+          { cause: String(error?.message ?? error).slice(0, 256) });
+      }
+    }
     const updated = engineUpdate(tree, release, options.home, at);
-    report = { version: release.version, installed: updated.installed, current: updated.current, launchers: await placeLaunchers(options.home, updated.current) };
+    report = { models, version: release.version, installed: updated.installed, current: updated.current, launchers: await placeLaunchers(options.home, updated.current) };
   } catch (error) {
     primary = error;
   }

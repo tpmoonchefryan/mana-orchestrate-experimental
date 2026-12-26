@@ -16,6 +16,8 @@ Companion for Einzbern Experimental `5.11.2-experimental.10`. Use the stable Man
 
 ## Using local models
 
+The complete engine installer automatically stages the pinned model pack. Explain the approximately 371 MiB download and CPU requirements. Use `--no-models` for rules only. Do not start a service or change a host as a side effect of downloading models.
+
 - Use normal candidate recall for R. Explicit identifiers, eligibility, governed references and byte limits remain binding. Other views and unavailable models fall back to the engine. See [operations](references/operations.md).
 - Send a draft on stdin to `emx-advise minutes` or `emx-advise card` only when advice is needed. Check current source material before any action. A recommendation cannot approve or apply a write.
 - T accepts explicit session events only after opt-in and never triggers tools. Preserve the user's choice during upgrades, tests and recovery.
