@@ -205,7 +205,8 @@ export function verifyImmutableRelease(bundle, name, statement, assets) {
 
 // BEGIN GENERATED SIGSTORE
 // Sigstore JS, Copyright 2023, 2025, 2026 The Sigstore Authors. Apache-2.0.
-// Bundled and minified with fixed roots. See scripts/signing/vendor for sources and regeneration.
+// Bundled verifier unchanged from Einzbern 5.11.1. See scripts/signing/vendor
+// in https://github.com/tpmoonchefryan/einzbern/tree/v5.11.1 for sources.
 let sigstoreVerifier;
 function verifySigstoreBundle(bundle, mode) {
   if (!sigstoreVerifier) {
