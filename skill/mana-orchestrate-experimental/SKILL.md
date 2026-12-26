@@ -5,7 +5,7 @@ description: "Use when the user explicitly chooses Einzbern Experimental for pro
 
 # Mana Orchestrate Experimental
 
-Companion for Einzbern Experimental `5.11.2-experimental.10`. Use the stable Mana Orchestrate workflow for stable-only requests. Selecting this Skill does not authorize downloads, host setup, enabling telemetry or publishing.
+Companion for Einzbern Experimental `6.0.0-experimental.1`. Use the stable Mana Orchestrate workflow for stable-only requests. Selecting this Skill does not authorize downloads, host setup, enabling telemetry or publishing.
 
 ## Before using the engine
 

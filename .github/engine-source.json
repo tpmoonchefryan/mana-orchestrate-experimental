@@ -1,6 +1,6 @@
 {
   "schemaVersion": "einzbern.helper-source.v1",
   "repository": "tpmoonchefryan/einzbern-experimental",
-  "commit": "c4c05a822add445a410ca26027acce0e6c6f26ef",
-  "renderVersion": "5.11.2-experimental.10"
+  "commit": "b0e7f18b0b7d82cd7df69e77b7433db1ef5f84e7",
+  "renderVersion": "6.0.0-experimental.1"
 }
