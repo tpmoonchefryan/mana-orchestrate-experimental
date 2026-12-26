@@ -45,7 +45,7 @@ import { gunzipSync } from "node:zlib";
 
 const RELEASE_REPOSITORY = "tpmoonchefryan/einzbern-experimental";
 const ENGINE_NAME = "einzbern-experimental";
-export const CHANNEL_VERSION = "6.0.0-experimental.4";
+export const CHANNEL_VERSION = "6.0.0-experimental.5";
 export const MODEL_VERSION = "1.0.0";
 const DEVICE_DIRECTORY = ".einzbern";
 const ENGINE_DIRECTORY = "engine";
