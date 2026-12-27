@@ -17,6 +17,8 @@ Use the device launcher below. Read engine-list and current.version before chann
 
 Execution protocol: tcrn.host-execution-request.v1.
 
+On Experimental.5, Codex controls visibility and authorization for `list_threads`, `read_thread`, `wait_threads` and native agent lists. Repeating a read needs no Einzbern role or polling setting. Keep host limits, dispatch checks, messaging authorization and receipt verification in force. The old polling setting is retained for rollback only.
+
 ## Navigation
 
 Root: `EINZBERN_HOME` or `~/.einzbern`. Flags: `e <verb> --help`; --at UTC. Read engine bundle `specs/` beside `scripts/`, not this Skill.
