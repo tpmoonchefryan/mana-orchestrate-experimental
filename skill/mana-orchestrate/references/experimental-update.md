@@ -14,4 +14,6 @@ The model cache is independent of the engine version. While the service is detac
 
 The current-version pointer selects the channel. Detach before an update. Use the unified installer with --version 5.11.1 for stable (including offline archives). Experimental downloads require the paired version. To authorize a deliberate cross-channel move, include --switch-from OLD_VERSION after checking backups and the active version. Do not overwrite host-managed directories with another distribution.
 
+The .6 installer accepts .5 as the current source version. To reinstall .5 use its own installer and verified package. To return to a verified previous installation, use the engine rollback procedure above. Model pack 1.0.0 stays pinned to its original release and manifest. Preserve the device's telemetry choice.
+
 On an existing managed device after switching engines, run Node on the new installed emx/scripts/skills.mjs with plan, then migrate. This checks registered copies, backs them up and retires only matching 6.0.0-experimental.1 auxiliary copies. Keep the backup path. If undoing the migration, detach the current service and use the same installed script with restore BACKUP before rolling the engine back. Leave user edits intact. Fresh devices use setup. Run doctor and check the selected version and prompt hook again.
